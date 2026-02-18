@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Boxing Scorecard</title>
+  <style>
+    :root{
+      --bg:#0b0c10;
+      --panel:#11141c;
+      --panel2:#0f1218;
+      --text:#e9eefc;
+      --muted:#a9b2c7;
+      --stroke:rgba(255,255,255,.10);
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius:18px;
+
+      --red:#ff3b3b;
+      --blue:#3aa0ff;
+      --good:#32d17f;
+      --warn:#ffcc66;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(900px 500px at 20% -10%, rgba(255,59,59,.18), transparent 55%),
+                  radial-gradient(900px 500px at 85% -10%, rgba(58,160,255,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:28px 16px 44px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .badge{
+      width:44px; height:44px;
+      border-radius:14px;
+      background: linear-gradient(135deg, rgba(255,59,59,.22), rgba(58,160,255,.22));
+      border:1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      letter-spacing:.5px;
+    }
+
+    h1{
+      font-size:20px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .sub{ margin:0; color:var(--muted); font-size:13px; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .cardHead{
+      padding:16px 16px 12px;
+      background: rgba(0,0,0,.18);
+      border-bottom:1px solid var(--stroke);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px solid var(--stroke);
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(0,0,0,.18);
+      color:var(--muted);
+      font-size:13px;
+      user-select:none;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--muted);
+    }
+    .dot.red{ background: var(--red); }
+    .dot.blue{ background: var(--blue); }
+
+    .content{ padding:16px; }
+
+    /* Setup layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+    }
+    @media (max-width:760px){
+      .grid{ grid-template-columns:1fr; }
+    }
+
+    .corner{
+      border:1px solid var(--stroke);
+      border-radius:16px;
+      padding:14px;
+      background: rgba(0,0,0,.18);
+    }
+    .cornerTitle{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+      font-weight:800;
+      letter-spacing:.6px;
+      text-transform:uppercase;
+      font-size:12px;
+    }
+    .cornerTitle .stripe{
+      height:10px;
+      flex:1;
+      border-radius:999px;
+      opacity:.9;
+    }
+    .stripe.red{ background: linear-gradient(90deg, var(--red), transparent); }
+    .stripe.blue{ background: linear-gradient(90deg, var(--blue), transparent); }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:8px 0 6px;
+    }
+    input, select{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background: rgba(12,14,18,.65);
+      color:var(--text);
+      outline:none;
+    }
+    input::placeholder{ color: rgba(233,238,252,.35); }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    button{
+      cursor:pointer;
+      border:none;
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:800;
+      letter-spacing:.3px;
+      color:var(--text);
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--stroke);
+    }
+    button.primary{
+      background: linear-gradient(135deg, rgba(255,59,59,.28), rgba(58,160,255,.28));
+    }
+    button:hover{ filter: brightness(1.08); }
+    button:active{ transform: translateY(1px); }
+
+    .hint{
+      font-size:13px;
+      color:var(--muted);
+      margin-top:10px;
+      line-height:1.4;
+    }
+
+    /* Scorecard table */
+    .scoreWrap{
+      overflow:auto;
+      border-radius:16px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.18);
+    }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:820px;
+    }
+
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      text-align:center;
+      font-size:14px;
+      white-space:nowrap;
+    }
+    thead th{
+      position:sticky;
+      top:0;
+      z-index:2;
+      background: rgba(10,12,16,.92);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid var(--stroke);
+      font-size:12px;
+      letter-spacing:.6px;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+
+    th.left, td.left{
+      text-align:left;
+      position:sticky;
+      left:0;
+      z-index:1;
+      background: rgba(10,12,16,.92);
+      backdrop-filter: blur(8px);
+      border-right:1px solid rgba(255,255,255,.08);
+    }
+    thead th.left{ z-index:3; }
+
+    .cornerCell{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+    }
+    .tag{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      color:var(--muted);
+      background: rgba(255,255,255,.05);
+    }
+    .tag.red{ border-color: rgba(255,59,59,.45); color: rgba(255,200,200,.95); }
+    .tag.blue{ border-color: rgba(58,160,255,.45); color: rgba(190,225,255,.95); }
+
+    .scoreBtn{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .scoreBtn.red{
+      border-color: rgba(255,59,59,.35);
+      background: rgba(255,59,59,.10);
+    }
+    .scoreBtn.blue{
+      border-color: rgba(58,160,255,.35);
+      background: rgba(58,160,255,.10);
+    }
+    .scoreBtn.empty{
+      color: rgba(233,238,252,.45);
+      font-weight:800;
+    }
+
+    tfoot td{
+      background: rgba(0,0,0,.18);
+      font-weight:900;
+      border-bottom:none;
+    }
+
+    .topBar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .namesBar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .nameChip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      font-weight:800;
+      max-width:100%;
+    }
+    .nameChip .mini{
+      width:10px;height:10px;border-radius:50%;
+    }
+    .mini.red{ background: var(--red); }
+    .mini.blue{ background: var(--blue); }
+
+    .status{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* Modal */
+    .modalBack{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:999;
+    }
+    .modal{
+      width:min(520px, 96vw);
+      background: rgba(15,18,24,.95);
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      box-shadow: 0 30px 120px rgba(0,0,0,.75);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding:14px 14px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .modalHead strong{ font-size:14px; }
+    .closeX{
+      background: transparent;
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:12px;
+      padding:8px 10px;
+      font-weight:900;
+      color:var(--text);
+    }
+    .modalBody{
+      padding:14px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .choiceRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .pick{
+      flex:1 1 70px;
+      min-width:70px;
+      padding:12px 10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      font-weight:1000;
+      color:var(--text);
+      text-align:center;
+    }
+    .pick:hover{ filter:brightness(1.1); }
+    .pick.red{ background: rgba(255,59,59,.12); border-color: rgba(255,59,59,.35); }
+    .pick.blue{ background: rgba(58,160,255,.12); border-color: rgba(58,160,255,.35); }
+
+    .smallNote{ margin-top:10px; color: rgba(233,238,252,.55); font-size:12px; }
+    .hidden{ display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="badge">10</div>
+        <div>
+          <h1>Boxing Scorecard</h1>
+          <p class="sub">Enter fighters, choose rounds, score each round (10/9/8/7/6 only).</p>
+        </div>
+      </div>
+      <div class="pill"><span class="dot red"></span> Red Corner <span style="opacity:.6;">vs</span> <span class="dot blue"></span> Blue Corner</div>
+    </header>
+
+    <!-- SETUP -->
+    <section id="setup" class="card">
+      <div class="cardHead">
+        <div class="pill"><span class="dot"></span> Setup</div>
+        <div class="pill" title="Scoring allowed: 10, 9, 8, 7, 6"><span class="dot"></span> Allowed: 10 / 9 / 8 / 7 / 6</div>
+      </div>
+      <div class="content">
+        <div class="grid">
+          <div class="corner">
+            <div class="cornerTitle">
+              <span style="color:var(--red)">RED CORNER</span>
+              <span class="stripe red"></span>
+            </div>
+            <label for="redName">Fighter Name</label>
+            <input id="redName" placeholder="e.g. Anthony Joshua" autocomplete="off"/>
+          </div>
+
+          <div class="corner">
+            <div class="cornerTitle">
+              <span style="color:var(--blue)">BLUE CORNER</span>
+              <span class="stripe blue"></span>
+            </div>
+            <label for="blueName">Fighter Name</label>
+            <input id="blueName" placeholder="e.g. Oleksandr Usyk" autocomplete="off"/>
+          </div>
+        </div>
+
+        <div style="margin-top:14px" class="corner">
+          <div class="cornerTitle">
+            <span style="color:var(--text)">ROUNDS</span>
+            <span class="stripe" style="background:linear-gradient(90deg, rgba(255,255,255,.22), transparent)"></span>
+          </div>
+
+          <label for="rounds">Select Amount of Rounds</label>
+          <select id="rounds">
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="8">8</option>
+            <option value="10">10</option>
+            <option value="12" selected>12</option>
+          </select>
+
+          <div class="actions">
+            <button id="demoBtn" title="Fill example names">Demo Names</button>
+            <button class="primary" id="scoreBtn">SCORE</button>
+          </div>
+
+          <div class="hint">
+            After you press <b>SCORE</b>, you’ll get a scorecard. Click any box to pick a score.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCORECARD -->
+    <section id="scorecard" class="card hidden" style="margin-top:14px;">
+      <div class="cardHead">
+        <div class="pill"><span class="dot"></span> Scorecard</div>
+        <div class="pill" id="roundInfo"><span class="dot"></span> Rounds: —</div>
+      </div>
+      <div class="content">
+        <div class="topBar">
+          <div class="namesBar" id="namesBar"></div>
+          <div class="actions">
+            <button id="backBtn">Back</button>
+            <button id="resetScoresBtn" title="Clears all round scores but keeps names/rounds">Clear Scores</button>
+          </div>
+        </div>
+
+        <div class="status" id="statusText">Click a score box to choose 10/9/8/7/6.</div>
+
+        <div class="scoreWrap" style="margin-top:12px;">
+          <table id="table"></table>
+        </div>
+
+        <div class="smallNote">Tip: You can overwrite a score anytime by clicking the same box again.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modalBack" id="modalBack" role="dialog" aria-modal="true">
+    <div class="modal" aria-labelledby="modalTitle">
+      <div class="modalHead">
+        <strong id="modalTitle">Pick a score</strong>
+        <button class="closeX" id="closeModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modalBody">
+        <div id="modalDesc">Choose one of the allowed scores:</div>
+        <div class="choiceRow" id="choiceRow"></div>
+        <div class="smallNote">Allowed values only: 10, 9, 8, 7, 6.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const setupEl = document.getElementById('setup');
+    const scorecardEl = document.getElementById('scorecard');
+
+    const redNameEl = document.getElementById('redName');
+    const blueNameEl = document.getElementById('blueName');
+    const roundsEl = document.getElementById('rounds');
+
+    const scoreBtn = document.getElementById('scoreBtn');
+    const demoBtn = document.getElementById('demoBtn');
+    const backBtn = document.getElementById('backBtn');
+    const resetScoresBtn = document.getElementById('resetScoresBtn');
+
+    const tableEl = document.getElementById('table');
+    const roundInfoEl = document.getElementById('roundInfo');
+    const namesBarEl = document.getElementById('namesBar');
+    const statusTextEl = document.getElementById('statusText');
+
+    // Modal elements
+    const modalBack = document.getElementById('modalBack');
+    const closeModalBtn = document.getElementById('closeModal');
+    const choiceRow = document.getElementById('choiceRow');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+
+    const ALLOWED = [10, 9, 8, 7, 6];
+
+    // state
+    let state = {
+      rounds: 12,
+      redName: 'Red Corner',
+      blueName: 'Blue Corner',
+      scores: {} // key: `${round}-${corner}` where corner is 'red'/'blue' -> number
+    };
+
+    function clampName(s, fallback){
+      const t = (s || '').trim();
+      return t.length ? t : fallback;
+    }
+
+    function goToScorecard(){
+      setupEl.classList.add('hidden');
+      scorecardEl.classList.remove('hidden');
+      scorecardEl.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    function goToSetup(){
+      scorecardEl.classList.add('hidden');
+      setupEl.classList.remove('hidden');
+      setupEl.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    function buildHeader(){
+      namesBarEl.innerHTML = `
+        <div class="nameChip"><span class="mini red"></span>${escapeHtml(state.redName)}</div>
+        <div class="nameChip"><span class="mini blue"></span>${escapeHtml(state.blueName)}</div>
+      `;
+      roundInfoEl.innerHTML = `<span class="dot"></span> Rounds: ${state.rounds}`;
+    }
+
+    function buildTable(){
+      const r = state.rounds;
+      const cols = [];
+      for(let i=1;i<=r;i++) cols.push(i);
+
+      // table head
+      let thead = `<thead><tr>
+        <th class="left">Fighter</th>
+        ${cols.map(n => `<th>R${n}</th>`).join('')}
+        <th>Total</th>
+      </tr></thead>`;
+
+      // helper row builder
+      const row = (corner) => {
+        const isRed = corner === 'red';
+        const name = isRed ? state.redName : state.blueName;
+        const tag = isRed ? 'red' : 'blue';
+        const label = isRed ? 'RED' : 'BLUE';
+
+        const cells = cols.map(n => {
+          const key = `${n}-${corner}`;
+          const v = state.scores[key];
+          const text = (v === undefined) ? '—' : String(v);
+          const empty = (v === undefined) ? 'empty' : '';
+          return `
+            <td>
+              <button class="scoreBtn ${tag} ${empty}"
+                data-round="${n}"
+                data-corner="${corner}"
+                aria-label="Set score for round ${n} ${label}">
+                ${text}
+              </button>
+            </td>
+          `;
+        }).join('');
+
+        return `<tr>
+          <td class="left">
+            <div class="cornerCell">
+              <span class="tag ${tag}">${label} CORNER</span>
+              <span>${escapeHtml(name)}</span>
+            </div>
+          </td>
+          ${cells}
+          <td id="total-${corner}">0</td>
+        </tr>`;
+      };
+
+      // footer (optional) could hold round-by-round difference, but user didn't ask — keep clean.
+      const tbody = `<tbody>${row('red')}${row('blue')}</tbody>`;
+
+      const tfoot = `<tfoot><tr>
+        <td class="left">Notes</td>
+        ${cols.map(()=> `<td style="color:rgba(233,238,252,.35);font-weight:700;">•</td>`).join('')}
+        <td style="color:rgba(233,238,252,.55);">Auto</td>
+      </tr></tfoot>`;
+
+      tableEl.innerHTML = thead + tbody + tfoot;
+
+      // Attach click handlers to score buttons
+      tableEl.querySelectorAll('.scoreBtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const round = Number(btn.dataset.round);
+          const corner = btn.dataset.corner;
+          openModal(round, corner);
+        });
+      });
+
+      recalcTotals();
+      updateStatus();
+    }
+
+    function recalcTotals(){
+      const sumCorner = (corner) => {
+        let sum = 0;
+        for(let i=1;i<=state.rounds;i++){
+          const v = state.scores[`${i}-${corner}`];
+          if(typeof v === 'number') sum += v;
+        }
+        return sum;
+      };
+
+      const redTotal = sumCorner('red');
+      const blueTotal = sumCorner('blue');
+
+      const redTd = document.getElementById('total-red');
+      const blueTd = document.getElementById('total-blue');
+      if(redTd) redTd.textContent = redTotal;
+      if(blueTd) blueTd.textContent = blueTotal;
+
+      // Repaint score button text if needed
+      for(let i=1;i<=state.rounds;i++){
+        for(const corner of ['red','blue']){
+          const key = `${i}-${corner}`;
+          const v = state.scores[key];
+          const btn = tableEl.querySelector(`.scoreBtn[data-round="${i}"][data-corner="${corner}"]`);
+          if(btn){
+            if(v === undefined){
+              btn.textContent = '—';
+              btn.classList.add('empty');
+            }else{
+              btn.textContent = String(v);
+              btn.classList.remove('empty');
+            }
+          }
+        }
+      }
+    }
+
+    function updateStatus(){
+      let filled = 0;
+      const totalBoxes = state.rounds * 2;
+
+      for(let i=1;i<=state.rounds;i++){
+        for(const corner of ['red','blue']){
+          const v = state.scores[`${i}-${corner}`];
+          if(typeof v === 'number') filled++;
+        }
+      }
+
+      if(filled === 0){
+        statusTextEl.textContent = 'Click a score box to choose 10/9/8/7/6.';
+        return;
+      }
+      statusTextEl.textContent = `Scored: ${filled}/${totalBoxes} boxes.`;
+    }
+
+    // Modal logic
+    let modalContext = { round:null, corner:null };
+
+    function openModal(round, corner){
+      modalContext = { round, corner };
+      const isRed = corner === 'red';
+      modalTitle.textContent = `Round ${round} — ${isRed ? 'RED' : 'BLUE'} Corner`;
+      modalDesc.textContent = `Pick a score for ${isRed ? state.redName : state.blueName}.`;
+
+      choiceRow.innerHTML = '';
+      ALLOWED.forEach(v => {
+        const b = document.createElement('button');
+        b.className = 'pick ' + (isRed ? 'red' : 'blue');
+        b.textContent = v;
+        b.addEventListener('click', () => {
+          setScore(round, corner, v);
+          closeModal();
+        });
+        choiceRow.appendChild(b);
+      });
+
+      modalBack.style.display = 'flex';
+      // focus for accessibility
+      setTimeout(() => closeModalBtn.focus(), 0);
+    }
+
+    function closeModal(){
+      modalBack.style.display = 'none';
+      modalContext = { round:null, corner:null };
+      updateStatus();
+    }
+
+    function setScore(round, corner, value){
+      if(!ALLOWED.includes(value)) return; // hard lock
+      state.scores[`${round}-${corner}`] = value;
+      recalcTotals();
+      updateStatus();
+    }
+
+    // Events
+    scoreBtn.addEventListener('click', () => {
+      state.redName = clampName(redNameEl.value, 'Red Corner');
+      state.blueName = clampName(blueNameEl.value, 'Blue Corner');
+      state.rounds = Number(roundsEl.value) || 12;
+
+      // reset scores when generating fresh card
+      state.scores = {};
+
+      buildHeader();
+      buildTable();
+      goToScorecard();
+    });
+
+    demoBtn.addEventListener('click', () => {
+      redNameEl.value = 'Anthony Joshua';
+      blueNameEl.value = 'Oleksandr Usyk';
+      roundsEl.value = '12';
+    });
+
+    backBtn.addEventListener('click', () => {
+      goToSetup();
+    });
+
+    resetScoresBtn.addEventListener('click', () => {
+      state.scores = {};
+      recalcTotals();
+      updateStatus();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+
+    modalBack.addEventListener('click', (e) => {
+      if(e.target === modalBack) closeModal();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && modalBack.style.display === 'flex'){
+        closeModal();
+      }
+    });
+
+    // tiny helper to avoid HTML injection in names
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'","&#039;");
+    }
+  </script>
+</body>
+</html>
